@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quitou! - Gerenciador de Parcelas e Dívidas</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 20px 20px 140px 20px; /* Aumentado o padding inferior para o rodapé não cobrir o conteúdo */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            color: #3b82f6;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* NOVO: Seção de Apoio Posicionada no Rodapé */
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #1e293b;
+            border-top: 1px dashed #10b981;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .apoio-container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .apoio-texto {
+            font-size: 11px;
+            color: #94a3b8;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .btn-apoiar-top {
+            background: linear-gradient(135deg, #009ee3, #1e40af);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(0, 158, 227, 0.25);
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-apoiar-top:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 16px rgba(0, 158, 227, 0.4);
+        }
+
+        /* Formulário de Nova Dívida */
+        .form-box {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            margin-bottom: 25px;
+        }
+
+        .form-box h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #f1f5f9;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .input-row-3 {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 12px;
+            background: #10b981;
+            color: #0f172a;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 5px;
+        }
+
+        .btn-add:hover {
+            background: #059669;
+        }
+
+        /* Lista de Dívidas em Blocos */
+        .dividas-header {
+            font-size: 13px;
+            color: #3b82f6;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: bold;
+        }
+
+        .dividas-header.concluidas {
+            color: #10b981;
+            margin-top: 25px;
+        }
+
+        .lista-blocos {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bloco-divida {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bloco-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 6px;
+        }
+
+        .bloco-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: #f1f5f9;
+        }
+
+        .bloco-total {
+            font-size: 14px;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .bloco-financeiro {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .valor-restante {
+            color: #ef4444;
+            font-weight: 500;
+        }
+
+        /* Barra de Progresso */
+        .progress-container {
+            margin-bottom: 12px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .progress-bar-bg {
+            background: #0f172a;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Ações do Bloco */
+        .bloco-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #334155;
+            padding-top: 12px;
+            margin-top: 8px;
+        }
+
+        .btn-action {
+            background: #334155;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover {
+            background: #475569;
+        }
+
+        .btn-delete {
+            background: transparent;
+            color: #ef4444;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Header Limpo e Focado -->
+        <header>
+            <div class="logo">💵 Quitou!<span>.app</span></div>
+            <div class="subtitle">Acompanhe suas parcelas até sumirem do mapa</div>
+        </header>
+
+        <!-- Formulário para adicionar nova dívida -->
+        <div class="form-box">
+            <h3>📝 Cadastrar Nova Conta/Dívida</h3>
+            <div class="input-group">
+                <label>Descrição (O que você comprou?)</label>
+                <input type="text" id="descInput" placeholder="Ex: Fatura do Cartão, Notebook, IPVA...">
+            </div>
+            <div class="input-row-3">
+                <div class="input-group">
+                    <label>Valor Parcela (R$)</label>
+                    <input type="number" id="valorInput" step="0.01" placeholder="99.90">
+                </div>
+                <div class="input-group">
+                    <label>Total Parc.</label>
+                    <input type="number" id="totalInput" min="1" placeholder="12">
+                </div>
+                <div class="input-group">
+                    <label>Parc. Pagas</label>
+                    <input type="number" id="pagasInput" min="0" placeholder="3">
+                </div>
+            </div>
+            <button class="btn-add" onclick="adicionarDivida()">Adicionar ao Painel</button>
+        </div>
+
+        <!-- LISTA DE DÍVIDAS ATIVAS -->
+        <div class="dividas-header">📌 Contas em Andamento</div>
+        <div class="lista-blocos" id="listaAtivas"></div>
+
+        <!-- MURAL DA VITÓRIA (QUITADAS) -->
+        <div class="dividas-header concluidas">🎉 Contas Totalmente Quitadas</div>
+        <div class="lista-blocos" id="listaConcluidas"></div>
+
+    </div>
+
+    <!-- RODAPÉ FIXO: Apoio com textos atualizados -->
+    <footer>
+        <div class="apoio-container">
+            <p class="apoio-texto">
+                🚀 O <i>Quitou!</i> é gratuito e mantido por um desenvolvedor independente. Apoie o projeto com um cafezinho para ajudar em melhorias futuras!
+            </p>
+            <a href="https://mpago.la/1Rs8XRL" target="_blank" class="btn-apoiar-top">
+                💙 Apoie o Projeto (R$ 2,50 no Mercado Pago)
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        // Banco de dados via LocalStorage
+        let dividas = JSON.parse(localStorage.getItem('dividas_v2')) || [
+            { id: 1, descricao: "Notebook Faculdade", valorParcela: 150.00, totalParcelas: 10, parcelasPagas: 4 },
+            { id: 2, descricao: "Smart TV da Sala", valorParcela: 200.00, totalParcelas: 6, parcelasPagas: 6 }
+        ];
+
+        function renderizarBlocos() {
+            const containerAtivas = document.getElementById('listaAtivas');
+            const containerConcluidas = document.getElementById('listaConcluidas');
+            
+            containerAtivas.innerHTML = '';
+            containerConcluidas.innerHTML = '';
+
+            let contAtivas = 0;
+            let contConcluidas = 0;
+
+            dividas.forEach(divida => {
+                if (!divida.valorParcela) {
+                    divida.valorParcela = 0;
+                }
+
+                const pctQuitado = Math.round((divida.parcelasPagas / divida.totalParcelas) * 100) || 0;
+                const faltaQuitar = 100 - pctQuitado;
+                
+                const valorFaltante = (divida.totalParcelas - divida.parcelasPagas) * divida.valorParcela;
+                const valorTotalOriginal = divida.totalParcelas * divida.valorParcela;
+
+                const bloco = document.createElement('div');
+                bloco.className = 'bloco-divida';
+
+                if (pctQuitado === 100) {
+                    bloco.style.borderLeft = "5px solid #10b981";
+                    bloco.innerHTML = `
+                        <div class="bloco-top">
+                            <div class="bloco-title" style="text-decoration: line-through; color: #64748b;">${divida.descricao}</div>
+                            <div class="bloco-total" style="color: #10b981">${divida.totalParcelas}/${divida.totalParcelas}</div>
+                        </div>
+                        <div class="bloco-financeiro">
+                            <span>Valor da Parcela: R$ ${divida.valorParcela.toFixed(2)}</span>
+                            <span style="color: #10b981; font-weight: bold;">R$ ${valorTotalOriginal.toFixed(2)} PAGO!</span>
+                        </div>
+                        <div class="bloco-actions">
+                            <span style="color:#10b981; font-size:12px; font-weight:bold;">✨ Dívida Eliminada!</span>
+                            <button class="btn-delete" onclick="deletarDivida(${divida.id})">Remover Histórico</button>
+                        </div>
+                    `;
+                    containerConcluidas.appendChild(bloco);
+                    contConcluidas++;
+                } else {
+                    bloco.style.borderLeft = "5px solid #3b82f6";
+                    bloco.innerHTML = `
+                        <div class="bloco-top">
+                            <div class="bloco-title">${divida.descricao}</div>
+                            <div class="bloco-total" style="color: #3b82f6">${divida.parcelasPagas}/${divida.totalParcelas} <span style="font-size:10px; color:#94a3b8">parc.</span></div>
+                        </div>
+                        <div class="bloco-financeiro">
+                            <span>Parcela: R$ ${divida.valorParcela.toFixed(2)}</span>
+                            <span>Resta pagar: <span class="valor-restante">R$ ${valorFaltante.toFixed(2)}</span></span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-info">
+                                <span>${pctQuitado}% Quitado</span>
+                                <span style="color: #f59e0b">${faltaQuitar}% restante</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="bar-${divida.id}"></div>
+                            </div>
+                        </div>
+                        <div class="bloco-actions">
+                            <button class="btn-action" onclick="pagarParcela(${divida.id})">➕ Paguei mais uma</button>
+                            <button class="btn-delete" onclick="deletarDivida(${divida.id})">Excluir</button>
+                        </div>
+                    `;
+                    containerAtivas.appendChild(bloco);
+                    contAtivas++;
+                }
+
+                setTimeout(() => {
+                    const fillBar = document.getElementById(`bar-${divida.id}`);
+                    if(fillBar) fillBar.style.width = pctQuitado + '%';
+                }, 50);
+            });
+
+            if (contAtivas === 0) {
+                containerAtivas.innerHTML = `<p style="color: #64748b; font-size: 13px; text-align: center; padding: 10px;">Nenhuma conta pendente. Parabéns! 🚀</p>`;
+            }
+            if (contConcluidas === 0) {
+                containerConcluidas.innerHTML = `<p style="color: #64748b; font-size: 13px; text-align: center; padding: 10px;">Nenhuma conta quitada ainda. Complete uma para ver sua vitória aqui! 💪</p>`;
+            }
+
+            localStorage.setItem('dividas_v2', JSON.stringify(dividas));
+        }
+
+        function adicionarDivida() {
+            const desc = document.getElementById('descInput').value.trim();
+            const valor = parseFloat(document.getElementById('valorInput').value);
+            const total = parseInt(document.getElementById('totalInput').value);
+            const pagas = parseInt(document.getElementById('pagasInput').value);
+
+            if (!desc || isNaN(valor) || isNaN(total) || isNaN(pagas)) {
+                alert("Por favor, preencha todos os campos corretamente!");
+                return;
+            }
+
+            if (pagas > total) {
+                alert("As parcelas pagas não podem ser maiores que o total de parcelas!");
+                return;
+            }
+
+            if (valor <= 0 || total <= 0) {
+                alert("O valor e as parcelas devem ser maiores que zero!");
+                return;
+            }
+
+            const novaDivida = {
+                id: Date.now(),
+                descricao: desc,
+                valorParcela: valor,
+                totalParcelas: total,
+                parcelasPagas: pagas
+            };
+
+            dividas.push(novaDivida);
+            renderizarBlocos();
+
+            document.getElementById('descInput').value = '';
+            document.getElementById('valorInput').value = '';
+            document.getElementById('totalInput').value = '';
+            document.getElementById('pagasInput').value = '';
+        }
+
+        function pagarParcela(id) {
+            const divida = dividas.find(d => d.id === id);
+            if (divida && divida.parcelasPagas < divida.totalParcelas) {
+                divida.parcelasPagas++;
+                renderizarBlocos();
+            }
+        }
+
+        function deletarDivida(id) {
+            dividas = dividas.filter(d => d.id !== id);
+            renderizarBlocos();
+        }
+
+        renderizarBlocos();
+    </script>
+</body>
+</html>
